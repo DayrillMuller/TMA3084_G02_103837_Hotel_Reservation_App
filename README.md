@@ -1,17 +1,36 @@
-# hotel_reservation_app
+# Hotel Reservation App — Aurelia Grand
 
-A new Flutter project.
+[![CI](https://github.com/DayrillMuller/TMA3084_G02_103837_Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/DayrillMuller/TMA3084_G02_103837_Hotel_Reservation_App/actions/workflows/ci.yml)
 
-## Getting Started
+**TMA3084 Software Engineering Laboratory — Group 02 (Lab 06, Lesson 08)**  
+Matrix Number: `103837`
 
-This project is a starting point for a Flutter application.
+## Overview
 
-A few resources to get you started if this is your first Flutter project:
+A two-screen Flutter Material 3 Hotel Reservation prototype built for Lab 06 Lesson 08, featuring a custom boutique Navy & Gold theme, live nightly rate estimation, interactive form validation, smooth UI animations, automated unit/widget tests, and GitHub Actions CI with a 60% minimum line-coverage gate.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Features
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Book a Room (`BookingFormPage`)**:
+  - Validated `Guest name` and `Phone number` fields (`Form` + `TextFormField` + `validators.dart`)
+  - Check-in date picker (`showDatePicker`) with custom validation feedback
+  - Guest count `Slider` (1–6 guests) with animated pill badge
+  - Room preference `SegmentedButton` (`Single`, `Double`, `Family`)
+  - Buffet breakfast `SwitchListTile` (+RM 25 / guest) updating the live estimated nightly rate
+  - Hotel policy `CheckboxListTile` with animated border/background confirmation
+- **Choose Your Room (`RoomListPage`)**:
+  - Gradient reservation summary header with check-in date, guest count, and breakfast chips
+  - `ExpansionPanelList` pre-expanding the user's preferred room with a gold **Preferred** badge, nightly rate, description, and amenity chips
+  - Floating confirmation `SnackBar` on valid submission
+
+## Quality & CI
+
+Run locally:
+
+```bash
+flutter pub get
+flutter analyze
+flutter test --coverage
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `flutter analyze`, `flutter test --coverage`, enforces a minimum **60%** line coverage gate, and uploads `coverage/lcov.info` as the `coverage-report` artifact.
