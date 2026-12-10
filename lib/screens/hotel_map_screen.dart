@@ -33,6 +33,7 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
   LatLng? _userLocation;
   Hotel? _selectedHotel;
   NearestHotelResult? _nearestHotel;
+  String? _locationMessage;
   bool _locating = false;
 
   @override
@@ -81,11 +82,27 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
   }
 
   Future<void> _locateMe(List<Hotel> hotels) async {
-    setState(() => _locating = true);
+    setState(() {
+      _locating = true;
+      _locationMessage = null;
+    });
     try {
       final result = await widget.locationService.getCurrentLocation();
       if (!mounted) return;
       if (!result.isGranted) {
+        final message = switch (result.status) {
+          LocationStatus.denied =>
+            'Location permission is denied. Enable location access to find the nearest hotel; the hotel list still works.',
+          LocationStatus.deniedForever =>
+            'Location permission is permanently denied. Enable it in device settings; the hotel list still works.',
+          LocationStatus.serviceDisabled =>
+            'Location services are turned off. Enable GPS to find the nearest hotel; the hotel list still works.',
+          LocationStatus.granted => null,
+        };
+        setState(() {
+          _locationMessage = message;
+          _nearestHotel = null;
+        });
         return;
       }
       final userLat = result.latitude!;
@@ -94,6 +111,7 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
       setState(() {
         _userLocation = LatLng(userLat, userLng);
         _nearestHotel = nearest;
+        _locationMessage = null;
         if (nearest != null) {
           _selectedHotel = nearest.hotel;
         }
@@ -268,6 +286,52 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
                         ],
                       ),
                     ),
+                    if (_locationMessage != null)
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 12,
+                        child: Container(
+                          key: const ValueKey('location_denied_banner'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF4E5),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.red.shade700,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.location_off_rounded,
+                                color: Colors.red.shade700,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _locationMessage!,
+                                  style: TextStyle(
+                                    color: Colors.red.shade900,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Dismiss message',
+                                icon: const Icon(Icons.close, size: 18),
+                                onPressed: () =>
+                                    setState(() => _locationMessage = null),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     if (_nearestHotel != null)
                       Positioned(
                         left: 12,

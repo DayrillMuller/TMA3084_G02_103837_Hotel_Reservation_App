@@ -119,4 +119,73 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+      'Locate me shows denied permission message while keeping hotel list usable',
+      (tester) async {
+    final repo = FakeHotelRepository();
+    final loc = FakeLocationService(
+      const LocationResult(status: LocationStatus.denied),
+    );
+    addTearDown(repo.dispose);
+
+    await pumpMap(tester, repo: repo, locationService: loc);
+
+    await tester.tap(find.byKey(const ValueKey('btn_locate_me')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('location_denied_banner')), findsOneWidget);
+    expect(
+      find.textContaining('Location permission is denied.'),
+      findsOneWidget,
+    );
+    // Hotel list remains usable even when location is denied
+    await tester.tap(find.text('UNIMAS Lakeview Lodge'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Selected: UNIMAS Lakeview Lodge — RM 260/night'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Locate me shows message when permission is permanently denied',
+      (tester) async {
+    final repo = FakeHotelRepository();
+    final loc = FakeLocationService(
+      const LocationResult(status: LocationStatus.deniedForever),
+    );
+    addTearDown(repo.dispose);
+
+    await pumpMap(tester, repo: repo, locationService: loc);
+
+    await tester.tap(find.byKey(const ValueKey('btn_locate_me')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Location permission is permanently denied.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Dismiss message'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('location_denied_banner')), findsNothing);
+  });
+
+  testWidgets('Locate me shows message when GPS location service is disabled',
+      (tester) async {
+    final repo = FakeHotelRepository();
+    final loc = FakeLocationService(
+      const LocationResult(status: LocationStatus.serviceDisabled),
+    );
+    addTearDown(repo.dispose);
+
+    await pumpMap(tester, repo: repo, locationService: loc);
+
+    await tester.tap(find.byKey(const ValueKey('btn_locate_me')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Location services are turned off.'),
+      findsOneWidget,
+    );
+  });
 }
