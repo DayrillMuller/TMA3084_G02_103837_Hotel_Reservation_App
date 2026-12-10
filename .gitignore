@@ -48,3 +48,10 @@ app.*.map.json
 .widget_preview/
 
 coverage/
+
+# Local secrets and signing files
+.env
+env.json
+android/key.properties
+**/*.jks
+**/*.keystore

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "80692954789",
+    "project_id": "tma3084-hotel-103837",
+    "storage_bucket": "tma3084-hotel-103837.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80692954789:android:fa00ebd3a4037b793def4c",
+        "android_client_info": {
+          "package_name": "com.example.hotel_reservation_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDP-Iscy07Bq9PFxXwVKtmUWiLjnB0FKeA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

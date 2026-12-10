@@ -16,6 +16,20 @@ String? validateEmail(String? value) {
   return null;
 }
 
+String? validatePassword(String? value) {
+  final pass = value?.trim() ?? '';
+  if (pass.isEmpty) return 'Please enter your password';
+  if (pass.length < 6) return 'Password must have at least 6 characters';
+  return null;
+}
+
+String? validateConfirmPassword(String? value, String password) {
+  final confirm = value?.trim() ?? '';
+  if (confirm.isEmpty) return 'Please confirm your password';
+  if (confirm != password.trim()) return 'Passwords do not match';
+  return null;
+}
+
 String? validatePhone(String? value) {
   final phone = value?.trim() ?? '';
   if (phone.isEmpty) return 'Please enter your phone number';

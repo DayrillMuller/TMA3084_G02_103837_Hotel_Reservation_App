@@ -1,12 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'main.dart';
+import 'models/reservation.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
+import 'services/auth_service.dart';
+import 'services/hotel_repository.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({
+    super.key,
+    this.repository,
+    this.currentUser,
+    this.onSignOut,
+  });
+
+  final HotelRepository? repository;
+  final AppUser? currentUser;
+  final Future<void> Function()? onSignOut;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -67,6 +79,27 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final guest = _nameController.text.trim();
     final checkInText =
         MaterialLocalizations.of(context).formatShortDate(_checkIn!);
+
+    final repo = widget.repository;
+    if (repo != null) {
+      repo
+          .addReservation(
+            Reservation(
+              id: '',
+              guestName: guest,
+              phone: _phoneController.text.trim(),
+              checkIn: checkInText,
+              guests: _guests.round(),
+              roomType: _room.name,
+              includeBreakfast: _breakfast,
+              estimatedTotal: _estimatedTotal,
+              userId: widget.currentUser?.uid ?? '',
+              userEmail: widget.currentUser?.email ?? '',
+            ),
+          )
+          .catchError((_) {});
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
@@ -168,6 +201,14 @@ class _BookingFormPageState extends State<BookingFormPage> {
             Text('Book a Room'),
           ],
         ),
+        actions: [
+          if (widget.onSignOut != null)
+            IconButton(
+              tooltip: 'Sign out',
+              icon: const Icon(Icons.logout_rounded),
+              onPressed: () => widget.onSignOut!.call(),
+            ),
+        ],
       ),
       body: Form(
         key: _formKey,

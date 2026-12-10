@@ -1,11 +1,47 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'booking_form_page.dart';
+import 'firebase_options.dart';
+import 'screens/auth_screen.dart';
+import 'screens/home_shell.dart';
+import 'services/ai_service.dart';
+import 'services/auth_service.dart';
+import 'services/firebase_ai_service.dart';
+import 'services/hotel_repository.dart';
 
-void main() => runApp(const HotelReservationApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    // Allow running when .env is absent (e.g. in tests or CI without key).
+  }
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(
+    HotelReservationApp(
+      authService: FirebaseAuthService(),
+      repository: FirestoreHotelRepository(),
+      aiService: FirebaseAiService(),
+    ),
+  );
+}
 
 class HotelReservationApp extends StatelessWidget {
-  const HotelReservationApp({super.key});
+  const HotelReservationApp({
+    super.key,
+    this.authService,
+    this.repository,
+    this.aiService,
+    this.home,
+  });
+
+  final AuthService? authService;
+  final HotelRepository? repository;
+  final AiService? aiService;
+  final Widget? home;
 
   static const Color navyPrimary = Color(0xFF1B2A4A);
   static const Color goldAccent = Color(0xFFC89B3C);
@@ -103,7 +139,44 @@ class HotelReservationApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const BookingFormPage(),
+      home: home ??
+          _AuthGate(
+            authService: authService!,
+            repository: repository!,
+            aiService: aiService!,
+          ),
+    );
+  }
+}
+
+class _AuthGate extends StatelessWidget {
+  const _AuthGate({
+    required this.authService,
+    required this.repository,
+    required this.aiService,
+  });
+
+  final AuthService authService;
+  final HotelRepository repository;
+  final AiService aiService;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<AppUser?>(
+      stream: authService.authStateChanges,
+      initialData: authService.currentUser,
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        if (user == null) {
+          return AuthScreen(authService: authService);
+        }
+        return HomeShell(
+          user: user,
+          authService: authService,
+          repository: repository,
+          aiService: aiService,
+        );
+      },
     );
   }
 }
