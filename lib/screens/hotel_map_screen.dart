@@ -274,6 +274,18 @@ class _HotelMapScreenState extends State<HotelMapScreen> {
                             message: 'Find my GPS location and nearest hotel',
                             child: FilledButton.icon(
                               key: const ValueKey('btn_locate_me'),
+                              style: FilledButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.2,
+                                ),
+                                shape: const StadiumBorder(),
+                              ),
                               onPressed:
                                   _locating ? null : () => _locateMe(hotels),
                               icon: const Icon(Icons.my_location_rounded,

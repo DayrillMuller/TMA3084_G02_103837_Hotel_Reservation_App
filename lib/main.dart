@@ -113,7 +113,7 @@ class HotelReservationApp extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: navyPrimary,
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             textStyle: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
