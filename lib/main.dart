@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_shell.dart';
+import 'screens/hotel_map_screen.dart';
 import 'services/ai_service.dart';
 import 'services/auth_service.dart';
 import 'services/firebase_ai_service.dart';
 import 'services/hotel_repository.dart';
+import 'services/location_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +27,7 @@ Future<void> main() async {
       authService: FirebaseAuthService(),
       repository: FirestoreHotelRepository(),
       aiService: FirebaseAiService(),
+      locationService: GeolocatorLocationService(),
     ),
   );
 }
@@ -35,12 +38,14 @@ class HotelReservationApp extends StatelessWidget {
     this.authService,
     this.repository,
     this.aiService,
+    this.locationService,
     this.home,
   });
 
   final AuthService? authService;
   final HotelRepository? repository;
   final AiService? aiService;
+  final LocationService? locationService;
   final Widget? home;
 
   static const Color navyPrimary = Color(0xFF1B2A4A);
@@ -144,6 +149,7 @@ class HotelReservationApp extends StatelessWidget {
             authService: authService!,
             repository: repository!,
             aiService: aiService!,
+            locationService: locationService ?? GeolocatorLocationService(),
           ),
     );
   }
@@ -154,11 +160,13 @@ class _AuthGate extends StatelessWidget {
     required this.authService,
     required this.repository,
     required this.aiService,
+    required this.locationService,
   });
 
   final AuthService authService;
   final HotelRepository repository;
   final AiService aiService;
+  final LocationService locationService;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +183,10 @@ class _AuthGate extends StatelessWidget {
           authService: authService,
           repository: repository,
           aiService: aiService,
+          mapTab: HotelMapScreen(
+            repository: repository,
+            locationService: locationService,
+          ),
         );
       },
     );
