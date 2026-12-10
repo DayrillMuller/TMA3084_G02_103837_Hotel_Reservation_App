@@ -39,6 +39,38 @@ void main() {
     });
   });
 
+  group('validatePassword', () {
+    test('rejects null or empty password', () {
+      expect(validatePassword(null), 'Please enter your password');
+      expect(validatePassword(''), 'Please enter your password');
+    });
+
+    test('rejects password shorter than 6 characters', () {
+      expect(validatePassword('12345'), 'Password must have at least 6 characters');
+    });
+
+    test('accepts password of 6 or more characters', () {
+      expect(validatePassword('secret123'), isNull);
+    });
+  });
+
+  group('validateConfirmPassword', () {
+    test('rejects empty confirm password', () {
+      expect(validateConfirmPassword('', 'secret123'), 'Please confirm your password');
+    });
+
+    test('rejects mismatched password', () {
+      expect(
+        validateConfirmPassword('different', 'secret123'),
+        'Passwords do not match',
+      );
+    });
+
+    test('accepts matching password', () {
+      expect(validateConfirmPassword('secret123', 'secret123'), isNull);
+    });
+  });
+
   group('validatePhone', () {
     test('rejects null', () {
       expect(validatePhone(null), 'Please enter your phone number');
